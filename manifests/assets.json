@@ -36,6 +36,66 @@
       "source_locator": "The Power of Grayskull, 00:13:00.000",
       "crop": {"x": 0, "y": 0, "width": 718, "height": 478},
       "provenance": "extracted_original_episode_frame"
+    },
+    {
+      "id": "he-man-s01e01-title-head",
+      "character_id": "he-man", "slot": "head_closeups",
+      "path": "extracted/characters/he-man/s01e01-00-00-21.png",
+      "sha256": "50e3533d1fd9d98e732021b5d8994046f85b5a970bda05aee046249b7fb046a9",
+      "source_id": "sources-season-01-he-man-and-the-masters-of-the-universe-s01e01-the-beginning-1-mkv",
+      "source_path": "sources/season-01/He-Man and the Masters of the Universe S01E01 The Beginning (1).mkv",
+      "source_locator": "S01E01 The Beginning (1), 00:00:21.000",
+      "crop": {"x": 0, "y": 0, "width": 718, "height": 478}, "provenance": "extracted_original_episode_frame"
+    },
+    {
+      "id": "he-man-s01e01-title-3q",
+      "character_id": "he-man", "slot": "front_3q_right",
+      "path": "extracted/characters/he-man/s01e01-00-00-22.png",
+      "sha256": "858c326761b75a913c9945a1318bca3a2427e9ff254d9955cbd0287b30270773",
+      "source_id": "sources-season-01-he-man-and-the-masters-of-the-universe-s01e01-the-beginning-1-mkv",
+      "source_path": "sources/season-01/He-Man and the Masters of the Universe S01E01 The Beginning (1).mkv",
+      "source_locator": "S01E01 The Beginning (1), 00:00:22.000",
+      "crop": {"x": 0, "y": 0, "width": 718, "height": 478}, "provenance": "extracted_original_episode_frame"
+    },
+    {
+      "id": "hordak-s02e09-hands",
+      "character_id": "hordak", "slot": "hands",
+      "path": "extracted/characters/hordak/s02e09-00-09-31.png",
+      "sha256": "2294cf445005fbcb5ccb4b7ceff9636d9d5872a81a55747b34712f3e8869cdbf",
+      "source_id": "sources-season-02-he-man-and-the-masters-of-the-universe-s02e09-the-power-of-grayskull-mkv",
+      "source_path": "sources/season-02/He-Man and the Masters of the Universe S02E09 The Power of Grayskull.mkv",
+      "source_locator": "The Power of Grayskull (Episode 33), 00:09:31.000",
+      "crop": {"x": 0, "y": 0, "width": 718, "height": 478}, "provenance": "extracted_original_episode_frame"
+    },
+    {
+      "id": "hordak-s02e09-head",
+      "character_id": "hordak", "slot": "head_closeups",
+      "path": "extracted/characters/hordak/s02e09-00-09-33.png",
+      "sha256": "041217b0eadf6bd3380c079f96a4a1b55b20958b7e2730d01cca22c1947d3d06",
+      "source_id": "sources-season-02-he-man-and-the-masters-of-the-universe-s02e09-the-power-of-grayskull-mkv",
+      "source_path": "sources/season-02/He-Man and the Masters of the Universe S02E09 The Power of Grayskull.mkv",
+      "source_locator": "The Power of Grayskull (Episode 33), 00:09:33.000",
+      "crop": {"x": 0, "y": 0, "width": 718, "height": 478}, "provenance": "extracted_original_episode_frame"
+    },
+    {
+      "id": "hordak-s02e09-3q-with-grayskull",
+      "character_id": "hordak", "slot": "front_3q_right",
+      "path": "extracted/characters/hordak/s02e09-00-09-39.png",
+      "sha256": "ddc7ceddc3a67dc1a4d9582be0cc28d04f9c6686c527f8a8e272c72d65f76ec3",
+      "source_id": "sources-season-02-he-man-and-the-masters-of-the-universe-s02e09-the-power-of-grayskull-mkv",
+      "source_path": "sources/season-02/He-Man and the Masters of the Universe S02E09 The Power of Grayskull.mkv",
+      "source_locator": "The Power of Grayskull (Episode 33), 00:09:39.000",
+      "crop": {"x": 0, "y": 0, "width": 718, "height": 478}, "provenance": "extracted_original_episode_frame"
+    },
+    {
+      "id": "hordak-s02e09-right-gesture",
+      "character_id": "hordak", "slot": "right",
+      "path": "extracted/characters/hordak/s02e09-00-10-06.png",
+      "sha256": "7d296e3f3ebe2cdb07e5ed94e0b37f58a51d50ee40785817861129635e8409b8",
+      "source_id": "sources-season-02-he-man-and-the-masters-of-the-universe-s02e09-the-power-of-grayskull-mkv",
+      "source_path": "sources/season-02/He-Man and the Masters of the Universe S02E09 The Power of Grayskull.mkv",
+      "source_locator": "The Power of Grayskull (Episode 33), 00:10:06.000",
+      "crop": {"x": 0, "y": 0, "width": 718, "height": 478}, "provenance": "extracted_original_episode_frame"
     }
   ]
 }

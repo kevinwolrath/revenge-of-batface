@@ -25,6 +25,31 @@ python -m unittest pipeline.tests.test_issue_1_acceptance
 | Hordak | *The Power of Grayskull* (Episode 33) | 00:10:00 | extracted front/gesture flashback pose |
 | Hordak | *The Power of Grayskull* (Episode 33) | 00:13:00 | extracted rear cloak pose |
 
+Additional reviewed pulls are held in the local generated-asset directory and
+recorded in `manifests/assets.json`: He-Man title frames at `00:00:21` and
+`00:00:22`; Hordak hand/head/three-quarter/profile frames at `00:09:31`,
+`00:09:33`, `00:09:39`, and `00:10:06`. These are original episode frames,
+not reconstructions.
+
+## Source discovery status
+
+The deterministic inventory found 43 local source files: the 39 locally held
+episode MKVs and the Episode 40 *Captured* CBR, plus repository source
+metadata. Original production screenplays, model sheets/production artwork,
+DVD bonus material, and transcripts (including SubsLikeScript copies) are not
+present locally. They remain missing-source entries; no fan art, transcript,
+or AI output has been promoted to an authoritative visual reference.
+
+## Motion-study review
+
+`outputs/issue-1/motion-studies/hordak-gesture-source-study.mp4` is a real
+two-second, 48-frame, 24 fps, 1280×720 source-motion study extracted from
+Episode 33 at `00:09:31`. Frame review confirms the Hordak design and
+open-hand gesture remain stable. It **fails** the POC creative gate because
+it retains the original web/cavern background and contains neither a neutral
+backdrop nor He-Man interaction. It is retained as a reference-motion asset,
+not claimed as the requested animation sample or 30-second sequence.
+
 The filename's S02 ordering does not replace the episode-title provenance:
 the Hordak audit follows *The Power of Grayskull* / Episode 33 as the source
 of truth, then must cross-check Episode 39 *Awaken the Serpent*.
