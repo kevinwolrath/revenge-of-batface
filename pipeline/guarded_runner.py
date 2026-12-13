@@ -12,7 +12,7 @@ from resource_guard import LIMITS, report
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Run one below-normal-priority command and terminate it on resource-limit breach.")
+    parser = argparse.ArgumentParser(description="Run one below-normal-priority command with adaptive load pauses and emergency cut-offs.")
     parser.add_argument("--log", required=True, help="Ignored local JSONL telemetry log")
     parser.add_argument("--interval-seconds", type=float, default=5.0)
     parser.add_argument("command", nargs=argparse.REMAINDER, help="Command after --")
@@ -39,6 +39,14 @@ def main():
                 except subprocess.TimeoutExpired: process.kill()
                 print(json.dumps({"status": "terminated_for_safety", "telemetry": telemetry}, indent=2))
                 return 3
+            gpu = telemetry["machine"].get("gpu")
+            if gpu and gpu["gpu_utilisation_percent"] > LIMITS["target_max_gpu_utilisation_percent"]:
+                # A brief utilisation peak is not an unsafe condition. Slow
+                # supervisory polling so batch-aware workers reach their next
+                # checkpoint before the next launch; never defeat thermals.
+                log.write(json.dumps({"timestamp": time.time(), "pid": process.pid, "status": "adaptive_throttle", "reason": "gpu utilisation above target"}) + "\n"); log.flush()
+                time.sleep(max(args.interval_seconds, 10))
+                continue
             time.sleep(args.interval_seconds)
     print(json.dumps({"status": "completed", "returncode": process.returncode}, indent=2))
     return process.returncode

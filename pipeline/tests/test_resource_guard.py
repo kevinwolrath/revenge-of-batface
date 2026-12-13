@@ -18,7 +18,11 @@ class ResourceGuardTests(unittest.TestCase):
         report = json.loads(result.stdout)
         self.assertEqual(report["limits"]["min_free_vram_mib"], 2048)
         self.assertEqual(report["limits"]["min_free_disk_gib"], 30)
-        self.assertEqual(report["limits"]["max_gpu_temperature_c"], 85)
+        self.assertEqual(report["limits"]["min_free_ram_fraction"], 0.10)
+        self.assertEqual(report["limits"]["min_free_ram_gib"], 2)
+        self.assertEqual(report["limits"]["max_gpu_temperature_c"], 80)
+        self.assertEqual(report["limits"]["target_max_gpu_utilisation_percent"], 75)
+        self.assertEqual(report["limits"]["max_cpu_temperature_c"], 85)
         self.assertGreater(report["machine"]["logical_cores"], 0)
         self.assertGreater(report["machine"]["disk_free_gib"], 0)
 

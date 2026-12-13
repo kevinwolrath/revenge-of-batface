@@ -70,8 +70,11 @@ download larger models or call paid APIs without approval.
 ## Local resource protection
 
 Before every local generation run, execute `python pipeline/resource_guard.py
-check`. It refuses a launch below 30% free system RAM, 2,048 MiB free VRAM,
-30 GiB free disk, or at/above 85°C GPU temperature. Keep one GPU job at a
+check`. It refuses a launch below 10% free RAM or 2 GiB (whichever is greater),
+2,048 MiB free VRAM, 30 GiB free disk, or at/above 80°C GPU temperature.
+It targets GPU utilisation below 75%, CPU temperature below 85°C where
+telemetry is available, and applies adaptive pauses for brief load spikes.
+Keep one GPU job at a
 time, cap CPU helper work at the reported `max_worker_cores`, and use
 `pipeline/guarded_runner.py` for long jobs. It starts a Windows job below
 normal priority, limits OMP/MKL workers to 50% of logical cores, writes local

@@ -59,12 +59,12 @@ def score(image):
 def write_sheet(character, choices, directory):
  cards=[]; width,height=1600,1000
  sheet=Image.new('RGB',(width,height),(235,233,225)); d=ImageDraw.Draw(sheet)
- d.text((30,20),f'{character} — authentic recovery turnaround (pending human approval)',fill=(20,20,20))
+ d.text((30,20),f'{character} — candidate association only; identity pending visual approval',fill=(20,20,20))
  for i,view in enumerate(VIEWS):
   x=20+(i%3)*525;y=70+(i//3)*300;d.rectangle((x,y,x+500,y+270),outline=(50,50,50),width=2);d.text((x+10,y+10),view,fill=(20,20,20))
   choice=choices.get(view)
   if choice:
-   image=choice['image'].copy(); image.thumbnail((470,220));sheet.paste(image,(x+15,y+40));d.text((x+10,y+245),'authentic crop — pending',fill=(90,60,0))
+   image=choice['image'].copy(); image.thumbnail((470,220));sheet.paste(image,(x+15,y+40));d.text((x+10,y+245),'authentic source crop — identity pending',fill=(90,60,0))
   else:d.text((x+10,y+140),'MISSING — no authentic view recovered',fill=(130,30,30))
  sheet.save(directory/'turnaround.png')
 

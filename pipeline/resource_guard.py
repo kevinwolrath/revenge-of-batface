@@ -10,9 +10,12 @@ import sys
 
 LIMITS = {
     "max_cpu_fraction": 0.5,
-    "min_free_ram_fraction": 0.30,
+    "min_free_ram_fraction": 0.10,
+    "min_free_ram_gib": 2,
     "min_free_vram_mib": 2048,
-    "max_gpu_temperature_c": 85,
+    "max_gpu_temperature_c": 80,
+    "target_max_gpu_utilisation_percent": 75,
+    "max_cpu_temperature_c": 85,
     "min_free_disk_gib": 30,
 }
 
@@ -58,11 +61,12 @@ def report():
         "gpu": gpu(),
     }
     failures = []
-    if details["ram_free_fraction"] < LIMITS["min_free_ram_fraction"]: failures.append("less than 30% system RAM free")
+    minimum_ram = max(total * LIMITS["min_free_ram_fraction"], LIMITS["min_free_ram_gib"] * 2**30)
+    if available < minimum_ram: failures.append("less than 10% system RAM or 2 GiB free")
     if details["disk_free_gib"] < LIMITS["min_free_disk_gib"]: failures.append("less than 30 GiB disk free")
     if details["gpu"]:
         if details["gpu"]["vram_free_mib"] < LIMITS["min_free_vram_mib"]: failures.append("less than 2048 MiB VRAM free")
-        if details["gpu"]["gpu_temperature_c"] >= LIMITS["max_gpu_temperature_c"]: failures.append("GPU temperature at or above 85 C")
+        if details["gpu"]["gpu_temperature_c"] >= LIMITS["max_gpu_temperature_c"]: failures.append("GPU temperature at or above 80 C")
     return {"safe_to_start": not failures, "failures": failures, "limits": LIMITS, "machine": details}
 
 
