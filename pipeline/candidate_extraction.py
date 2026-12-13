@@ -147,21 +147,44 @@ def manifest_path_for(output_directory, name):
     # production location rather than creating a second library layout.
     if output_directory.resolve() != (ROOT / OUTPUT_RELATIVE).resolve():
         return str(OUTPUT_RELATIVE / name).replace("\\", "/")
-    try:
-        return str((output_directory / name).resolve().relative_to(ROOT).as_posix())
-    except ValueError:
-        return str(OUTPUT_RELATIVE / name).replace("\\", "/")
+    return str(OUTPUT_RELATIVE / name).replace("\\", "/")
+
+
+def reconcile_existing_candidates(data, episode, output_directory):
+    """Adopt only deterministic files left by cancellation before a checkpoint."""
+    # A prior interrupted checkpoint can contain a record without a path.  Its
+    # deterministic file name is the authoritative recovery source.
+    data["candidates"] = [item for item in data["candidates"] if item.get("path")]
+    known = {item["path"] for item in data["candidates"]}
+    pattern = re.compile(rf"^{re.escape(episode['episode_id'])}_t(\d+\.\d+)_c\d+_x(\d+)_y(\d+)_w(\d+)_h(\d+)\.png$")
+    adopted = 0
+    for path in output_directory.glob(f"{episode['episode_id']}_*.png"):
+        rel = manifest_path_for(output_directory, path.name)
+        if rel in known:
+            continue
+        match = pattern.match(path.name)
+        if not match:
+            continue
+        timestamp, x, y, width, height = match.groups()
+        with Image.open(path) as image:
+            fingerprint = perceptual_hash(image)
+        data["candidates"].append({"path": rel, "episode_id": episode["episode_id"], "timestamp_seconds": float(timestamp), "crop": {"x": int(x), "y": int(y), "width": int(width), "height": int(height)}, "source_path": episode["source_path"], "source_checksum": episode["checksum"], "perceptual_hash": fingerprint, "identity_status": "candidate"})
+        known.add(rel); adopted += 1
+    return adopted
 
 
 def process_episode(episode, output_directory, manifest_path, sample_seconds=10, max_frames=None):
     """Process one episode once; completed status makes a rerun a no-op."""
     output_directory, manifest_path = Path(output_directory), Path(manifest_path)
     data = load_manifest(manifest_path)
+    output_directory.mkdir(parents=True, exist_ok=True)
+    adopted = reconcile_existing_candidates(data, episode, output_directory)
     previous = data["episodes"].get(episode["episode_id"])
     if previous and previous.get("status") == "completed" and previous.get("source_checksum") == episode["checksum"]:
+        if adopted:
+            save_manifest(manifest_path, data)
         return {"status": "skipped_completed", "episode_id": episode["episode_id"]}
     source = ROOT / episode["source_path"]
-    output_directory.mkdir(parents=True, exist_ok=True)
     prior_hashes = [item["perceptual_hash"] for item in data["candidates"]]
     created, failures = 0, []
     try:
@@ -179,10 +202,18 @@ def process_episode(episode, output_directory, manifest_path, sample_seconds=10,
                         continue
                     name = f"{episode['episode_id']}_t{timestamp:07.3f}_c{subject_index:02d}_x{x0:04d}_y{y0:04d}_w{x1-x0:04d}_h{y1-y0:04d}.png"
                     target = output_directory / name
+                    record = {"path": manifest_path_for(output_directory, name), "episode_id": episode["episode_id"], "timestamp_seconds": timestamp, "crop": {"x": x0, "y": y0, "width": x1 - x0, "height": y1 - y0}, "source_path": episode["source_path"], "source_checksum": episode["checksum"], "perceptual_hash": fingerprint, "identity_status": "candidate"}
                     if target.exists():
-                        raise RuntimeError(f"refusing to overwrite existing candidate {target}")
+                        # A cancellation can occur after a PNG is atomically
+                        # saved but before the manifest checkpoint. Adopt this
+                        # deterministic, provenance-identical file; never
+                        # overwrite it or create a duplicate.
+                        if not any(item["path"] == record["path"] for item in data["candidates"]):
+                            data["candidates"].append(record)
+                        prior_hashes.append(fingerprint)
+                        continue
                     crop.save(target, "PNG")
-                    data["candidates"].append({"path": manifest_path_for(output_directory, name), "episode_id": episode["episode_id"], "timestamp_seconds": timestamp, "crop": {"x": x0, "y": y0, "width": x1 - x0, "height": y1 - y0}, "source_path": episode["source_path"], "source_checksum": episode["checksum"], "perceptual_hash": fingerprint, "identity_status": "candidate"})
+                    data["candidates"].append(record)
                     prior_hashes.append(fingerprint); created += 1
             except Exception as error:
                 failures.append({"timestamp_seconds": timestamp, "error": str(error)})
@@ -200,6 +231,7 @@ def main():
     parser.add_argument("--output", default=str(OUTPUT_RELATIVE))
     parser.add_argument("--manifest", default="outputs/character-candidates-manifest.json")
     parser.add_argument("--sample-seconds", type=int, default=10)
+    parser.add_argument("--episode", action="append", help="Process only this episode ID; repeatable.")
     parser.add_argument("--max-episodes", type=int)
     parser.add_argument("--max-frames-per-episode", type=int)
     args = parser.parse_args()
@@ -208,6 +240,9 @@ def main():
     if not safety["safe_to_start"]:
         print(json.dumps({"status": "refused", "telemetry": safety}, indent=2)); return 2
     episodes = discover_episodes(ROOT / args.source_root)
+    if args.episode:
+        requested = set(args.episode)
+        episodes = [item for item in episodes if item["episode_id"] in requested]
     if args.max_episodes is not None:
         episodes = episodes[:args.max_episodes]
     results = [process_episode(item, ROOT / args.output, ROOT / args.manifest, args.sample_seconds, args.max_frames_per_episode) for item in episodes]
