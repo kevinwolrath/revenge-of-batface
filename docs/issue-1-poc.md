@@ -62,7 +62,19 @@ neither character has eight completed full-body views. This is an intentional
 safety result, not a pass. REQ-06 cannot be honestly claimed until the source
 audit and a real local animation run complete.
 
-No local model weights are installed. Hardware is an RTX 4070 Laptop GPU with
-8,188 MiB VRAM. The next model evaluation should run short, resumable,
-reference-conditioned tests sequentially; do not download or call paid APIs
-without approval.
+The local, ignored Wan2.1 VACE-1.3B runtime/checkpoint is installed for a
+small reference-conditioned benchmark. Hardware is an RTX 4070 Laptop GPU
+with 8,188 MiB VRAM. Tests must stay short, resumable and sequential; do not
+download larger models or call paid APIs without approval.
+
+## Local resource protection
+
+Before every local generation run, execute `python pipeline/resource_guard.py
+check`. It refuses a launch below 30% free system RAM, 2,048 MiB free VRAM,
+30 GiB free disk, or at/above 85°C GPU temperature. Keep one GPU job at a
+time, cap CPU helper work at the reported `max_worker_cores`, and use
+`pipeline/guarded_runner.py` for long jobs. It starts a Windows job below
+normal priority, limits OMP/MKL workers to 50% of logical cores, writes local
+JSONL telemetry and terminates the child if any limit is breached. The initial
+VACE 1.3B run was stopped when live monitoring detected only 156 MiB free
+VRAM; it did not create an output file.
