@@ -1,0 +1,28 @@
+{
+  "schema": "issue-1-character-coverage/v1",
+  "review_status": "machine-validated; human visual review required",
+  "characters": [
+    {
+      "id": "he-man",
+      "name": "He-Man",
+      "aliases": ["Prince Adam transformed"],
+      "variants": ["standard 200X"],
+      "review_status": "one authentic title-sequence frame visually reviewed; further views pending",
+      "slots": {
+        "front": {"state": "extracted", "note": "full body, sword raised"},
+        "back": {"state": "missing", "note": "not yet audited"}, "left": {"state": "missing", "note": "not yet audited"}, "right": {"state": "missing", "note": "not yet audited"},
+        "front_3q_left": {"state": "missing", "note": "not yet audited"}, "front_3q_right": {"state": "missing", "note": "not yet audited"}, "rear_3q_left": {"state": "missing", "note": "not yet audited"}, "rear_3q_right": {"state": "missing", "note": "not yet audited"},
+        "head_closeups": {"state": "missing", "note": "not yet audited"}, "expressions": {"state": "missing", "note": "not yet audited"}, "hands": {"state": "missing", "note": "not yet audited"}, "accessories": {"state": "extracted", "note": "Power Sword visible"}, "palette": {"state": "missing", "note": "requires sampled review"}, "combat_poses": {"state": "extracted", "note": "sword-raised combat pose"}
+      }
+    },
+    {
+      "id": "hordak", "name": "Hordak", "aliases": [], "variants": ["200X only; no cross-incarnation substitution"],
+      "review_status": "two authentic Episode 33 / The Power of Grayskull flashback frames visually reviewed; expand from this source before Episode 39 cross-check",
+      "slots": {
+        "front": {"state": "extracted", "note": "flashback standing/gesture frame, 00:10:00"}, "back": {"state": "extracted", "note": "cloak rear frame, 00:13:00"}, "left": {"state": "missing", "note": "not yet audited"}, "right": {"state": "missing", "note": "not yet audited"},
+        "front_3q_left": {"state": "missing", "note": "no verified 200X source frame"}, "front_3q_right": {"state": "missing", "note": "no verified 200X source frame"}, "rear_3q_left": {"state": "missing", "note": "no verified 200X source frame"}, "rear_3q_right": {"state": "missing", "note": "no verified 200X source frame"},
+        "head_closeups": {"state": "missing", "note": "no verified 200X source frame"}, "expressions": {"state": "missing", "note": "no verified 200X source frame"}, "hands": {"state": "missing", "note": "no verified 200X source frame"}, "accessories": {"state": "missing", "note": "no verified 200X source frame"}, "palette": {"state": "missing", "note": "no verified 200X source frame"}, "combat_poses": {"state": "missing", "note": "no verified 200X source frame"}
+      }
+    }
+  ]
+}

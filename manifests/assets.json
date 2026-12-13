@@ -1,0 +1,41 @@
+{
+  "schema": "issue-1-assets/v1",
+  "assets": [
+    {
+      "id": "he-man-s01e01-title-front",
+      "character_id": "he-man",
+      "slot": "front",
+      "path": "extracted/characters/he-man/s01e01-00-00-20.png",
+      "sha256": "b20f5c9c2f7601bb1ba8495b848f0b55c4992f2f4980fb69b6628639e61311d2",
+      "source_id": "sources-season-01-he-man-and-the-masters-of-the-universe-s01e01-the-beginning-1-mkv",
+      "source_path": "sources/season-01/He-Man and the Masters of the Universe S01E01 The Beginning (1).mkv",
+      "source_locator": "S01E01 The Beginning (1), 00:00:20.000",
+      "crop": {"x": 0, "y": 0, "width": 718, "height": 478},
+      "provenance": "extracted_original_episode_frame"
+    },
+    {
+      "id": "hordak-s02e09-flashback-front",
+      "character_id": "hordak",
+      "slot": "front",
+      "path": "extracted/characters/hordak/s02e09-00-10-00.png",
+      "sha256": "9bc027f47e1c45a8aa298f76263568de4776c2cf50f46f1ceb91a7f47c067df4",
+      "source_id": "sources-season-02-he-man-and-the-masters-of-the-universe-s02e09-the-power-of-grayskull-mkv",
+      "source_path": "sources/season-02/He-Man and the Masters of the Universe S02E09 The Power of Grayskull.mkv",
+      "source_locator": "The Power of Grayskull, 00:10:00.000",
+      "crop": {"x": 0, "y": 0, "width": 718, "height": 478},
+      "provenance": "extracted_original_episode_frame"
+    },
+    {
+      "id": "hordak-s02e09-flashback-back",
+      "character_id": "hordak",
+      "slot": "back",
+      "path": "extracted/characters/hordak/s02e09-00-13-00.png",
+      "sha256": "e9a138edaa8d060e33d3bff914dfdafdf1f7ce63a5aca7bab8c19e9b97dec222",
+      "source_id": "sources-season-02-he-man-and-the-masters-of-the-universe-s02e09-the-power-of-grayskull-mkv",
+      "source_path": "sources/season-02/He-Man and the Masters of the Universe S02E09 The Power of Grayskull.mkv",
+      "source_locator": "The Power of Grayskull, 00:13:00.000",
+      "crop": {"x": 0, "y": 0, "width": 718, "height": 478},
+      "provenance": "extracted_original_episode_frame"
+    }
+  ]
+}

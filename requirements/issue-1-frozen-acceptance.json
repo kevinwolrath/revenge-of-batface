@@ -1,0 +1,14 @@
+{
+  "issue": 1,
+  "frozen_at": "2026-12-13",
+  "requirements": {
+    "REQ-01": "Manifest records source ID, source locator, crop coordinates, checksum and existing paths for every extracted asset.",
+    "REQ-02": "Character inventory enumerates each identified character and variant, and coverage explicitly lists every required slot.",
+    "REQ-03": "Turnaround slots have one of extracted, reconstructed or missing states; animation gate requires eight completed full-body views for He-Man and Hordak.",
+    "REQ-04": "Reference sheets and catalogue are generated with labels and review record.",
+    "REQ-05": "Inventory, extraction manifest, catalogue and validation commands are deterministic on identical inputs.",
+    "REQ-06": "Animation validator requires 1280x720, 24fps, 720 frames, 30 seconds, six shots and a visual review record.",
+    "REQ-07": "Catalogue commands do not require an animation model; shot manifest records technology/runtime/hardware.",
+    "REQ-08": "Sources remain outside generated asset directories; no source path may be modified by pipeline commands."
+  }
+}
