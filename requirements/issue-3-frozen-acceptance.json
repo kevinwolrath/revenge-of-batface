@@ -1,0 +1,7 @@
+{
+  "issue": 3,
+  "frozen_at": "2026-12-13",
+  "requirements": {
+    "REQ-01":"Discover every nonempty manual reference directory.","REQ-02":"Manual references and sources are checksum-verified read-only.","REQ-03":"Partial seeds resolve to uncropped source frames by manifest lookup or checksum.","REQ-04":"Fragment crop provenance is retained for visual review.","REQ-05":"Surrounding real source frames are searched for better views.","REQ-06":"No name-only identity assertion; Oracle is excluded from Hordak.","REQ-07":"Candidates are ranked and perceptually deduplicated.","REQ-08":"Isolation is transparent PNG or an explicitly flagged conventional-crop fallback.","REQ-09":"Each nonempty reference directory has its own template manifest.","REQ-10":"Missing views are explicit and never fabricated.","REQ-11":"Outputs carry source and operation provenance.","REQ-12":"Turnaround sheets use actual images and visible missing/partial labels.","REQ-13":"Character processing is incremental, resumable and scoped to affected references.","REQ-14":"Pending or rejected records cannot enter approved canon/template inputs.","REQ-15":"Resource guard remains required before processing.","REQ-16":"Existing tests and source-preservation checks remain passing."
+  }
+}

@@ -53,6 +53,9 @@
 /outputs/**
 !/outputs/**/
 !/outputs/**/.gitkeep
+/character-templates/**
+!/character-templates/**/
+!/character-templates/**/.gitkeep
 /models/**
 !/models/**/
 !/models/**/.gitkeep
