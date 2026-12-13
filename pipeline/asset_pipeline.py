@@ -19,6 +19,8 @@ ROOT = Path(__file__).resolve().parents[1]
 REQUIRED_SLOTS = ["front", "back", "left", "right", "front_3q_left", "front_3q_right", "rear_3q_left", "rear_3q_right", "head_closeups", "expressions", "hands", "accessories", "palette", "combat_poses"]
 FULL_BODY = REQUIRED_SLOTS[:8]
 STATES = {"extracted", "reconstructed", "missing"}
+IDENTITY_STATES = {"candidate", "verified", "rejected", "user_approved"}
+ACTIVE_MASTER_STATES = {"candidate", "verified", "user_approved"}
 
 def sha256(path):
     digest = hashlib.sha256()
@@ -57,8 +59,31 @@ def cmd_inventory(args):
     write(args.output, {"schema": "issue-1-source-inventory/v1", "sources": items})
     print(json.dumps({"written": args.output, "sources": len(items)}, sort_keys=True))
 
-def validate(manifest, coverage):
+def approved_animation_assets(manifest, masters):
+    master_index = {item["id"]: item for item in masters.get("masters", [])}
+    return [asset for asset in manifest["assets"]
+            if asset.get("identity_status") in {"verified", "user_approved"}
+            and master_index.get(asset.get("master_reference_id"), {}).get("status") in {"verified", "user_approved"}]
+
+
+def coverage_statistics(manifest, coverage, masters):
+    master_index = {item["id"]: item for item in masters.get("masters", [])}
+    result = {item["id"]: {"approved_assets": 0, "rejected_assets": 0} for item in coverage["characters"]}
+    for asset in manifest["assets"]:
+        entry = result.get(asset["character_id"])
+        if not entry:
+            continue
+        if asset.get("identity_status") == "rejected":
+            entry["rejected_assets"] += 1
+        elif asset.get("identity_status") in {"verified", "user_approved"} and master_index.get(asset.get("master_reference_id"), {}).get("status") in {"verified", "user_approved"}:
+            entry["approved_assets"] += 1
+    return result
+
+
+def validate(manifest, coverage, masters=None):
     errors = []
+    masters = masters or {"masters": []}
+    master_index = {item["id"]: item for item in masters.get("masters", [])}
     characters = {x["id"]: x for x in coverage["characters"]}
     for char in characters.values():
         slots = char.get("slots", {})
@@ -74,6 +99,19 @@ def validate(manifest, coverage):
         elif sha256(path) != asset["sha256"]: errors.append(f"{asset['id']}: checksum mismatch")
         if Path(asset["path"]).is_relative_to("sources"): errors.append(f"{asset['id']}: generated asset points into sources")
         if asset["character_id"] not in characters: errors.append(f"{asset['id']}: unknown character")
+        identity_status = asset.get("identity_status")
+        if identity_status not in IDENTITY_STATES:
+            errors.append(f"{asset['id']}: invalid or missing identity status")
+        evidence = asset.get("identity_evidence", [])
+        if identity_status == "candidate" and not any(item.get("kind") == "visual_comparison" for item in evidence):
+            errors.append(f"{asset['id']}: candidate identity requires visual comparison evidence")
+        master_id = asset.get("master_reference_id")
+        if masters.get("masters"):
+            master = master_index.get(master_id)
+            if not master:
+                errors.append(f"{asset['id']}: missing master reference")
+            elif master.get("status") not in ACTIVE_MASTER_STATES:
+                errors.append(f"{asset['id']}: master reference is not active")
     return errors, characters
 
 def cmd_validate(args):

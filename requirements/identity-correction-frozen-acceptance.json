@@ -1,0 +1,12 @@
+{
+  "issue": 1,
+  "frozen_at": "2026-12-13",
+  "requirements": {
+    "REQ-ID-01": "Every asset has an auditable identity disposition; rejected attributions are retained as rejected records and cannot be counted as character coverage.",
+    "REQ-ID-02": "A verified or user-approved master visual reference is required before an asset may be admitted to the approved animation library.",
+    "REQ-ID-03": "Identity evidence is visual and source-grounded; dialogue, subtitle, summary, and timestamp-only evidence are insufficient.",
+    "REQ-ID-04": "Candidate comparison contact sheets identify the candidate frame and its master-reference relationship.",
+    "REQ-ID-05": "Asset identity status is exactly candidate, verified, rejected, or user_approved.",
+    "REQ-ID-06": "Bulk extraction and animation generation remain blocked until a user-approved master reference exists for every requested character."
+  }
+}

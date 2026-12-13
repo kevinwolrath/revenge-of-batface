@@ -1,0 +1,7 @@
+{
+  "schema": "character-master-references/v1",
+  "masters": [
+    {"id": "he-man-s01e01-title-candidate", "character_id": "he-man", "status": "candidate", "source_path": "sources/season-01/He-Man and the Masters of the Universe S01E01 The Beginning (1).mkv", "source_locator": "00:00:20.000", "evidence": "Original-series visual frame; awaiting user approval as a master reference."},
+    {"id": "oracle-of-zalesia-s02e09-correction", "character_id": "oracle-of-zalesia", "status": "user_approved", "source_path": "sources/season-02/He-Man and the Masters of the Universe S02E09 The Power of Grayskull.mkv", "source_locator": "00:09:31.000", "evidence": "User correction: previously labelled Hordak footage depicts the Oracle of Zalesia."}
+  ]
+}
