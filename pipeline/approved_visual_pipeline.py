@@ -81,6 +81,14 @@ class Models:
             raise RuntimeError("CUDA unavailable: benchmark must not silently change its resource profile")
         from imgutils.detect import detect_person
         self.detect_person = detect_person
+        from groundingdino.util.slconfig import SLConfig
+        from groundingdino.models import build_model
+        from groundingdino.util.utils import clean_state_dict
+        gdino_args = SLConfig.fromfile(str(ROOT / "models/visual-pipeline-py311/Lib/site-packages/groundingdino/config/GroundingDINO_SwinT_OGC.py"))
+        gdino_args.text_encoder_type = str(ROOT / "models/bert-base-uncased")
+        self.gdino = build_model(gdino_args)
+        self.gdino.load_state_dict(clean_state_dict(self.torch.load(ROOT / "models/checkpoints/groundingdino_swint_ogc.pth", map_location="cpu")["model"]), strict=False)
+        self.gdino.eval()
         from sam2.build_sam import build_sam2
         from sam2.sam2_image_predictor import SAM2ImagePredictor
         sam = build_sam2("configs/sam2.1/sam2.1_hiera_t.yaml", str(ROOT / "models/checkpoints/sam2.1_hiera_tiny.pt"), device=self.device)
@@ -95,7 +103,18 @@ class Models:
 
     def boxes(self, image: Image.Image) -> list[dict]:
         rows = self.detect_person(image, level="m", version="v1.1", conf_threshold=.30)
-        return [{"box": [int(v) for v in box], "label": label, "detector_score": float(score)} for box, label, score in rows]
+        found = [{"box": [int(v) for v in box], "label": label, "detector_score": float(score), "detector": "imgutils"} for box, label, score in rows]
+        from groundingdino.util.inference import load_image, predict
+        import tempfile
+        with tempfile.NamedTemporaryFile(suffix=".png") as tmp:
+            image.save(tmp.name); _, tensor = load_image(tmp.name)
+            boxes, logits, phrases = predict(self.gdino, tensor, "animal . quadruped . creature .", .20, .20, device="cpu")
+        width, height = image.size
+        for box, score, phrase in zip(boxes, logits, phrases):
+            cx, cy, bw, bh = [float(v) for v in box]
+            x0, y0, x1, y1 = max(0, int((cx-bw/2)*width)), max(0, int((cy-bh/2)*height)), min(width, int((cx+bw/2)*width)), min(height, int((cy+bh/2)*height))
+            if x1 > x0 and y1 > y0: found.append({"box":[x0,y0,x1,y1],"label":phrase,"detector_score":float(score),"detector":"grounding-dino-swint-cpu"})
+        return found
 
     def mask(self, image: Image.Image, box: list[int]) -> np.ndarray:
         self.sam.set_image(np.asarray(image))
