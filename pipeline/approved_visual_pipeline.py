@@ -22,7 +22,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 os.environ.setdefault("HF_HUB_OFFLINE", "1")  # model snapshots are provisioned explicitly; runs must not depend on network.
-PIPELINE_VERSION = "issue6-approved-v3-sam2-dinov2-anime-seg-sigmoid"
+PIPELINE_VERSION = "issue6-approved-v4-groundingdino-quadruped"
 MODELS = {
     "detector": "deepghs/anime_person_detection:person_detect_v1.1_m",
     "segmenter": "facebook/sam2.1_hiera_tiny:7402e0d864fa82708a20fbd15bc84245c2f26dff0eb43a4b5b93452deb34be69",
@@ -89,11 +89,6 @@ class Models:
         self.gdino = build_model(gdino_args)
         self.gdino.load_state_dict(clean_state_dict(self.torch.load(ROOT / "models/checkpoints/groundingdino_swint_ogc.pth", map_location="cpu")["model"]), strict=False)
         self.gdino.eval()
-        from sam2.build_sam import build_sam2
-        from sam2.sam2_image_predictor import SAM2ImagePredictor
-        sam = build_sam2("configs/sam2.1/sam2.1_hiera_t.yaml", str(ROOT / "models/checkpoints/sam2.1_hiera_tiny.pt"), device=self.device)
-        self.sam = SAM2ImagePredictor(sam)
-        self.dino = torch.hub.load("facebookresearch/dinov2", "dinov2_vits14").eval().to(self.device)
         from torchvision.transforms import Compose, Resize, CenterCrop, ToTensor, Normalize
         self.preprocess = Compose([Resize(256), CenterCrop(224), ToTensor(), Normalize((0.485, 0.456, 0.406), (0.229, 0.224, 0.225))])
         import onnxruntime as ort
@@ -105,10 +100,13 @@ class Models:
         rows = self.detect_person(image, level="m", version="v1.1", conf_threshold=.30)
         found = [{"box": [int(v) for v in box], "label": label, "detector_score": float(score), "detector": "imgutils"} for box, label, score in rows]
         from groundingdino.util.inference import load_image, predict
-        import tempfile
-        with tempfile.NamedTemporaryFile(suffix=".png") as tmp:
-            image.save(tmp.name); _, tensor = load_image(tmp.name)
+        import os, tempfile
+        fd, temporary = tempfile.mkstemp(suffix=".png"); os.close(fd)
+        try:
+            image.save(temporary); _, tensor = load_image(temporary)
             boxes, logits, phrases = predict(self.gdino, tensor, "animal . quadruped . creature .", .20, .20, device="cpu")
+        finally:
+            Path(temporary).unlink(missing_ok=True)
         width, height = image.size
         for box, score, phrase in zip(boxes, logits, phrases):
             cx, cy, bw, bh = [float(v) for v in box]
@@ -117,8 +115,11 @@ class Models:
         return found
 
     def mask(self, image: Image.Image, box: list[int]) -> np.ndarray:
-        self.sam.set_image(np.asarray(image))
-        masks, scores, _ = self.sam.predict(box=np.asarray(box, dtype=np.float32), multimask_output=False)
+        from sam2.build_sam import build_sam2
+        from sam2.sam2_image_predictor import SAM2ImagePredictor
+        predictor = SAM2ImagePredictor(build_sam2("configs/sam2.1/sam2.1_hiera_t.yaml", str(ROOT / "models/checkpoints/sam2.1_hiera_tiny.pt"), device=self.device))
+        predictor.set_image(np.asarray(image)); masks, scores, _ = predictor.predict(box=np.asarray(box, dtype=np.float32), multimask_output=False)
+        del predictor; self.torch.cuda.empty_cache()
         if len(masks) != 1 or not np.any(masks[0]):
             raise RuntimeError("SAM2 returned no usable prompted mask")
         return masks[0].astype(np.uint8) * 255
@@ -126,8 +127,9 @@ class Models:
     def embed(self, image: Image.Image, mask: np.ndarray) -> np.ndarray:
         rgb = np.asarray(image).copy(); rgb[mask == 0] = 0
         tensor = self.preprocess(Image.fromarray(rgb)).unsqueeze(0).to(self.device)
-        with self.torch.inference_mode():
-            vector = self.dino(tensor).detach().float().cpu().numpy()[0]
+        model = self.torch.hub.load("facebookresearch/dinov2", "dinov2_vits14").eval().to(self.device)
+        with self.torch.inference_mode(): vector = model(tensor).detach().float().cpu().numpy()[0]
+        del model; self.torch.cuda.empty_cache()
         return vector / np.linalg.norm(vector)
 
     def refine_matte(self, image: Image.Image) -> np.ndarray:
