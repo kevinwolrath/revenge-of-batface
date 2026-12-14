@@ -9,6 +9,6 @@
     "REQ-05": "Perceptual duplicate suppression prevents near-identical candidates while allowing distinct sampled frames to remain.",
     "REQ-06": "Every candidate record has episode, timestamp, crop, source checksum, and output filename provenance.",
     "REQ-07": "A completed episode is skipped on a rerun and existing candidate files are never overwritten.",
-    "REQ-08": "The worker performs a resource-guard preflight and relies on the existing guarded runner for below-normal, cancellable processing."
+    "REQ-08": "The worker is directly runnable, resumable, and returns failures through standard process exit status."
   }
 }

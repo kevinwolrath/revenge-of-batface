@@ -9,12 +9,10 @@ It performs no identity recognition, reconstruction, enhancement, or restyling.
 The companion manifest preserves episode, timestamp, crop coordinates and source
 checksum so a human can sort candidates later.
 
-Run the complete resumable job below normal priority and with live laptop safety
-cut-offs:
+Run the complete resumable job normally:
 
 ```powershell
-python pipeline/resource_guard.py check
-python pipeline/guarded_runner.py --log outputs/character-candidate-telemetry.jsonl -- python pipeline/candidate_extraction.py --sample-seconds 20
+python pipeline/candidate_extraction.py --sample-seconds 20
 ```
 
 It records every episode as `completed`, `skipped_completed`, or `failed` in

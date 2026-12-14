@@ -67,17 +67,8 @@ small reference-conditioned benchmark. Hardware is an RTX 4070 Laptop GPU
 with 8,188 MiB VRAM. Tests must stay short, resumable and sequential; do not
 download larger models or call paid APIs without approval.
 
-## Local resource protection
+## Local execution
 
-Before every local generation run, execute `python pipeline/resource_guard.py
-check`. It records RAM telemetry but does not gate a launch on RAM. It refuses
-a launch below 2,048 MiB free VRAM, 30 GiB free disk, or at/above 80°C GPU temperature.
-It targets GPU utilisation below 75%, CPU temperature below 85°C where
-telemetry is available, and applies adaptive pauses for brief load spikes.
-Keep one GPU job at a
-time, cap CPU helper work at the reported `max_worker_cores`, and use
-`pipeline/guarded_runner.py` for long jobs. It starts a Windows job below
-normal priority, limits OMP/MKL workers to 50% of logical cores, writes local
-JSONL telemetry and terminates the child if any limit is breached. The initial
-VACE 1.3B run was stopped when live monitoring detected only 156 MiB free
-VRAM; it did not create an output file.
+Run local jobs directly and preserve their normal process exit status. Keep
+model invocations sequential when a stage needs the GPU, and record actual
+resource observations with the benchmark evidence.

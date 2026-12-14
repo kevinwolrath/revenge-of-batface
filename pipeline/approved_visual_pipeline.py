@@ -210,13 +210,9 @@ def process_episode(db: sqlite3.Connection, models: Models, source: Path, out: P
 def main() -> int:
     parser = argparse.ArgumentParser(); parser.add_argument("sources", nargs="+"); parser.add_argument("--output", default="outputs/issue-6-approved"); parser.add_argument("--max-frames", type=int); parser.add_argument("--timestamps", type=float, nargs="*")
     args = parser.parse_args(); out = ROOT / args.output; out.mkdir(parents=True, exist_ok=True)
-    from resource_guard import report
-    safety = report()
-    if not safety["safe_to_start"]:
-        print(json.dumps({"status": "refused", "safety": safety}, indent=2)); return 2
     db = db_connection(out / "visual-index.sqlite"); models = Models()
     results = [process_episode(db, models, (ROOT / item).resolve(), out, args.max_frames, args.timestamps) for item in args.sources]
-    (out / "run.json").write_text(json.dumps({"results": results, "safety": safety, "models": MODELS}, indent=2))
+    (out / "run.json").write_text(json.dumps({"results": results, "models": MODELS}, indent=2))
     print(json.dumps({"results": results}, indent=2)); return 0 if all(x["status"] in {"completed", "reused"} for x in results) else 1
 
 

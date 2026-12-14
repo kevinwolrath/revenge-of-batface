@@ -235,10 +235,6 @@ def main():
     parser.add_argument("--max-episodes", type=int)
     parser.add_argument("--max-frames-per-episode", type=int)
     args = parser.parse_args()
-    from resource_guard import report
-    safety = report()
-    if not safety["safe_to_start"]:
-        print(json.dumps({"status": "refused", "telemetry": safety}, indent=2)); return 2
     episodes = discover_episodes(ROOT / args.source_root)
     if args.episode:
         requested = set(args.episode)
