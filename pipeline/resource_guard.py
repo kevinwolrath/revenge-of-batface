@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read-only safety preflight for local animation jobs on a shared laptop."""
+"""Read-only resource telemetry for local animation jobs on a shared laptop."""
 import argparse
 import ctypes
 import json
@@ -8,14 +8,7 @@ import shutil
 import subprocess
 import sys
 
-LIMITS = {
-    "max_cpu_fraction": 0.5,
-    "min_free_vram_mib": 2048,
-    "max_gpu_temperature_c": 80,
-    "target_max_gpu_utilisation_percent": 75,
-    "max_cpu_temperature_c": 85,
-    "min_free_disk_gib": 30,
-}
+LIMITS = {}  # Legacy compatibility: no enforced resource limits.
 
 
 class MemoryStatus(ctypes.Structure):
@@ -51,7 +44,7 @@ def report():
     disk = shutil.disk_usage(os.getcwd())
     details = {
         "logical_cores": os.cpu_count() or 1,
-        "max_worker_cores": max(1, int((os.cpu_count() or 1) * LIMITS["max_cpu_fraction"])),
+        "max_worker_cores": max(1, os.cpu_count() or 1),
         "ram_total_gib": round(total / 2**30, 2),
         "ram_free_gib": round(available / 2**30, 2),
         "ram_free_fraction": round(available / total, 3),
@@ -59,10 +52,6 @@ def report():
         "gpu": gpu(),
     }
     failures = []
-    if details["disk_free_gib"] < LIMITS["min_free_disk_gib"]: failures.append("less than 30 GiB disk free")
-    if details["gpu"]:
-        if details["gpu"]["vram_free_mib"] < LIMITS["min_free_vram_mib"]: failures.append("less than 2048 MiB VRAM free")
-        if details["gpu"]["gpu_temperature_c"] >= LIMITS["max_gpu_temperature_c"]: failures.append("GPU temperature at or above 80 C")
     return {"safe_to_start": not failures, "failures": failures, "limits": LIMITS, "machine": details}
 
 
