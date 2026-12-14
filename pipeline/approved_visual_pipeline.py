@@ -22,7 +22,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 os.environ.setdefault("HF_HUB_OFFLINE", "1")  # model snapshots are provisioned explicitly; runs must not depend on network.
-PIPELINE_VERSION = "issue6-approved-v5-region-provenance"
+PIPELINE_VERSION = "issue6-approved-v6-deduplicated-regions"
 MODELS = {
     "detector": "deepghs/anime_person_detection:person_detect_v1.1_m",
     "segmenter": "facebook/sam2.1_hiera_tiny:7402e0d864fa82708a20fbd15bc84245c2f26dff0eb43a4b5b93452deb34be69",
@@ -104,7 +104,10 @@ class Models:
         fd, temporary = tempfile.mkstemp(suffix=".png"); os.close(fd)
         try:
             image.save(temporary); _, tensor = load_image(temporary)
-            boxes, logits, phrases = predict(self.gdino, tensor, "animal . quadruped . creature .", .20, .20, device="cpu")
+            # imgutils frequently returns torso-only boxes on this animation.
+            # The approved Grounding DINO alternative supplies independently
+            # prompted whole-subject proposals for both humanoids and animals.
+            boxes, logits, phrases = predict(self.gdino, tensor, "person . human . full body person . animated character . tiger . cat . beast . animal . quadruped . creature .", .15, .15, device="cpu")
         finally:
             Path(temporary).unlink(missing_ok=True)
         width, height = image.size
@@ -112,7 +115,22 @@ class Models:
             cx, cy, bw, bh = [float(v) for v in box]
             x0, y0, x1, y1 = max(0, int((cx-bw/2)*width)), max(0, int((cy-bh/2)*height)), min(width, int((cx+bw/2)*width)), min(height, int((cy+bh/2)*height))
             if x1 > x0 and y1 > y0: found.append({"box":[x0,y0,x1,y1],"label":phrase,"detector_score":float(score),"detector":"grounding-dino-swint-cpu"})
-        return found
+        # Both approved detectors can report the same animated subject.  Keeping
+        # overlapping prompts creates duplicate masks and lets one crop overwrite
+        # another in downstream review.  This is ordinary proposal NMS, not a
+        # replacement detector: every retained box remains model-backed.
+        def iou(left: list[int], right: list[int]) -> float:
+            x0, y0 = max(left[0], right[0]), max(left[1], right[1])
+            x1, y1 = min(left[2], right[2]), min(left[3], right[3])
+            intersection = max(0, x1 - x0) * max(0, y1 - y0)
+            union = (left[2]-left[0])*(left[3]-left[1]) + (right[2]-right[0])*(right[3]-right[1]) - intersection
+            return intersection / union if union else 0.0
+        found.sort(key=lambda row: row["detector_score"], reverse=True)
+        retained: list[dict] = []
+        for row in found:
+            if not any(iou(row["box"], previous["box"]) >= .70 for previous in retained):
+                retained.append(row)
+        return retained
 
     def mask(self, image: Image.Image, box: list[int]) -> np.ndarray:
         from sam2.build_sam import build_sam2
@@ -159,6 +177,10 @@ def write_region(out: Path, episode: str, timestamp: float, ordinal: int, image:
     crop, matte = image.crop((x0, y0, x1, y1)), Image.fromarray(mask).crop((x0, y0, x1, y1))
     crop_path, mask_path, matte_path = base.with_name(base.name + ".png"), base.with_name(base.name + "-sam2-mask.png"), base.with_name(base.name + "-anime-seg-mask.png")
     crop.save(crop_path); matte.save(mask_path); Image.fromarray(refined).crop((x0, y0, x1, y1)).save(matte_path)
+    isolated = crop.convert("RGBA"); isolated.putalpha(matte)
+    isolated.save(base.with_name(base.name + "-sam2-isolated.png"))
+    refined_isolated = crop.convert("RGBA"); refined_isolated.putalpha(Image.fromarray(refined).crop((x0, y0, x1, y1)))
+    refined_isolated.save(base.with_name(base.name + "-anime-seg-isolated.png"))
     return crop_path, mask_path, matte_path
 
 
@@ -178,9 +200,16 @@ def process_episode(db: sqlite3.Connection, models: Models, source: Path, out: P
                 "pipeline_version": PIPELINE_VERSION, "models": MODELS, "shot_detection": shots, "frames": [], "failures": []}
     episode_out = out / episode
     episode_out.mkdir(parents=True, exist_ok=True)
-    db.execute("DELETE FROM regions WHERE episode=?", (episode,))
+    # A targeted retry is additive: a prior explicit timestamp is useful
+    # provenance and must not disappear merely because another timestamp is
+    # investigated.  A new full-episode run replaces that episode's index.
+    if not timestamps:
+        db.execute("DELETE FROM regions WHERE episode=?", (episode,))
     for timestamp in times:
         try:
+            # Make a retry for this exact source timecode deterministic while
+            # retaining regions from every other explicitly reviewed timecode.
+            db.execute("DELETE FROM regions WHERE episode=? AND timestamp=?", (episode, timestamp))
             image = decode(source, timestamp); detected = models.boxes(image)
             item = {"timestamp": timestamp, "detections": len(detected)}
             if not detected:
