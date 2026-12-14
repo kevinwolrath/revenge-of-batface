@@ -22,7 +22,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 os.environ.setdefault("HF_HUB_OFFLINE", "1")  # model snapshots are provisioned explicitly; runs must not depend on network.
-PIPELINE_VERSION = "issue6-approved-v4-groundingdino-quadruped"
+PIPELINE_VERSION = "issue6-approved-v5-region-provenance"
 MODELS = {
     "detector": "deepghs/anime_person_detection:person_detect_v1.1_m",
     "segmenter": "facebook/sam2.1_hiera_tiny:7402e0d864fa82708a20fbd15bc84245c2f26dff0eb43a4b5b93452deb34be69",
@@ -157,7 +157,7 @@ def write_region(out: Path, episode: str, timestamp: float, ordinal: int, image:
     x0, y0, x1, y1 = box; base = out / episode / f"t{timestamp:09.3f}-r{ordinal:02d}"
     base.parent.mkdir(parents=True, exist_ok=True)
     crop, matte = image.crop((x0, y0, x1, y1)), Image.fromarray(mask).crop((x0, y0, x1, y1))
-    crop_path, mask_path, matte_path = base.with_suffix(".png"), base.with_name(base.name + "-sam2-mask.png"), base.with_name(base.name + "-anime-seg-mask.png")
+    crop_path, mask_path, matte_path = base.with_name(base.name + ".png"), base.with_name(base.name + "-sam2-mask.png"), base.with_name(base.name + "-anime-seg-mask.png")
     crop.save(crop_path); matte.save(mask_path); Image.fromarray(refined).crop((x0, y0, x1, y1)).save(matte_path)
     return crop_path, mask_path, matte_path
 
@@ -165,7 +165,7 @@ def write_region(out: Path, episode: str, timestamp: float, ordinal: int, image:
 def process_episode(db: sqlite3.Connection, models: Models, source: Path, out: Path, max_frames: int | None = None, timestamps: list[float] | None = None) -> dict:
     checksum = sha256(source); episode = source.stem
     existing = db.execute("SELECT checksum,pipeline_version,status FROM stages WHERE episode=?", (episode,)).fetchone()
-    if existing == (checksum, PIPELINE_VERSION, "completed"):
+    if not timestamps and existing == (checksum, PIPELINE_VERSION, "completed"):
         return {"episode": episode, "status": "reused"}
     started = time.time(); source_info = probe(source); times, shots = shot_times(source, source_info["duration_seconds"])
     if timestamps:
