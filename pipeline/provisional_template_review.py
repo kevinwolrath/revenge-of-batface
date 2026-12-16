@@ -41,13 +41,17 @@ def parse_json(text: str) -> dict:
         return {"parse_error": text}
 
 
-def assess(model, processor, character: str, candidate: Path, refs: list[Path]) -> dict:
+def assess(model, processor, character: str, candidate: Path, refs: list[Path], allow_unverified_identity: bool = False) -> dict:
     # Limit supplied evidence to four images so the VLM review is a narrowly
     # scoped secondary gate, rather than corpus-wide identity inference.
-    images = [Image.open(candidate).convert("RGBA").convert("RGB")] + [Image.open(x).convert("RGB") for x in refs[:4]]
+    candidate_rgba = Image.open(candidate).convert("RGBA")
+    candidate_view = Image.new("RGBA", candidate_rgba.size, "white")
+    candidate_view.alpha_composite(candidate_rgba)
+    images = [candidate_view.convert("RGB")] + [Image.open(x).convert("RGB") for x in refs[:4]]
+    context = ("the remaining images are supplied references labelled '" + character + "'. Compare only visible design features. " if refs else
+               "there are no labelled reference images. Do not identify the character; set same_design to unclear. ")
     prompt = (
-        "You are reviewing Western 2D animation reference material. Image 1 is a source-footage candidate; "
-        "the remaining images are supplied references labelled '" + character + "'. Compare only visible design features. "
+        "You are reviewing Western 2D animation reference material. Image 1 is a source-footage candidate; " + context +
         "Return JSON only with keys same_design (yes/no/unclear), view (front/rear/left/right/front_3q/rear_3q/unclear), "
         "head_visible (true/false), full_body_visible (true/false), anatomy_complete (true/false), "
         "isolation_usable (true/false), and rationale (short string). Do not infer unseen details or claim human verification."
@@ -115,6 +119,7 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("character")
     parser.add_argument("candidate", nargs="+")
+    parser.add_argument("--allow-unverified-identity", action="store_true", help="permit a machine-generated pending identity when no supplied references exist")
     parser.add_argument("--provisional-slot", choices=SLOTS, help="visually inspected provisional slot; remains pending human review")
     parser.add_argument("--override-reason", help="required evidence note when setting --provisional-slot")
     args = parser.parse_args()
@@ -122,7 +127,7 @@ def main() -> int:
         parser.error("--override-reason is required for a visually inspected provisional slot")
     character = args.character
     refs = sorted((ROOT / "character-canon/references" / character).glob("*.png"))
-    if not refs:
+    if not refs and not args.allow_unverified_identity:
         raise SystemExit(f"no supplied references for {character}")
     out = ROOT / "character-templates" / character / "provisional"
     assets = out / "validated-pending"
@@ -137,9 +142,10 @@ def main() -> int:
     model, processor = load_vlm()
     for raw in args.candidate:
         candidate = (ROOT / raw).resolve()
-        review = assess(model, processor, character, candidate, refs)
+        review = assess(model, processor, character, candidate, refs, args.allow_unverified_identity)
         bounds = isolation_bounds(candidate)
-        record = {"asset": str(candidate.relative_to(ROOT)).replace("\\", "/"), "sha256": digest(candidate), "source_status": "authentic_source_crop", "identity_status": "model_pending_review", "review": review, "isolation_bounds": bounds}
+        identity_status = "machine_generated_pending_review" if not refs else "model_pending_review"
+        record = {"asset": str(candidate.relative_to(ROOT)).replace("\\", "/"), "sha256": digest(candidate), "source_status": "authentic_source_crop", "identity_status": identity_status, "review": review, "isolation_bounds": bounds}
         slot = slot_for(review, bounds)
         if args.provisional_slot and bounds["has_subject"] and review.get("isolation_usable"):
             slot = args.provisional_slot
@@ -148,7 +154,7 @@ def main() -> int:
             target = assets / f"{slot}.png"
             shutil.copy2(candidate, target)
             record["provisional_slot"] = slot
-            manifest["slots"][slot] = {"asset": str(target.relative_to(ROOT)).replace("\\", "/"), "sha256": digest(target), "identity_status": "model_pending_review", "source_asset": record["asset"], "vlm_review": review, "assistant_visual_review": record.get("assistant_visual_review")}
+            manifest["slots"][slot] = {"asset": str(target.relative_to(ROOT)).replace("\\", "/"), "sha256": digest(target), "identity_status": identity_status, "source_asset": record["asset"], "vlm_review": review, "assistant_visual_review": record.get("assistant_visual_review")}
         else:
             record["provisional_slot"] = None
         manifest["candidates"].append(record)
