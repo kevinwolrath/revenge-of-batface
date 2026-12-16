@@ -20,6 +20,15 @@ class RepositoryHandoverAcceptance(unittest.TestCase):
         for relative in data["workflow_files"]:
             self.assertTrue((ROOT / relative).exists(), relative)
 
+    def test_archive_and_active_inputs_are_preserved(self):
+        for relative in ("archive/techniques", "archive/experiments", "archive/documentation", "archive/tickets", "sources", "character-canon/references"):
+            self.assertTrue((ROOT / relative).is_dir(), relative)
+
+    def test_checkpoint_distinguishes_result_states(self):
+        data = json.loads((ROOT / "checkpoints/CURRENT.json").read_text())
+        self.assertEqual(set(data["result_categories"]), {"approved", "provisional", "rejected", "experimental"})
+        self.assertIn("CURRENT_STATE.md", (ROOT / "AGENTS.md").read_text())
+
 
 if __name__ == "__main__":
     unittest.main()
