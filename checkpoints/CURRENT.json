@@ -1,8 +1,9 @@
 {
   "checkpoint_id": "issue6-provisional-library-white-alpha-qa",
   "repository": "revenge-of-batface",
-  "git_commit": "f413523",
-  "working_tree_note": "provisional_template_review.py has an uncommitted QA-revocation addition during handover consolidation",
+  "code_baseline_commit": "f413523",
+  "handover_commit": "211a5f8",
+  "working_tree_state_at_handover": "clean",
   "active_technique": "docs/TECHNIQUE.md",
   "workflow_files": [
     "pipeline/approved_visual_pipeline.py",
