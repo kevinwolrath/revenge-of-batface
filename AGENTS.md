@@ -1,5 +1,15 @@
 # Mandatory engineering rules for all agents
 
+## Required handover read order
+
+Read `CURRENT_STATE.md`, `TECHNIQUE.md`, `NEXT_TASK.md`, and
+`checkpoints/CURRENT.json` before any repository work.  They are the
+authoritative current state; historical tickets and archived experiments are
+diagnostic material only.  Preserve approved checkpoints, do not repeat a
+completed experiment without a documented technical reason, and update these
+handover files whenever meaningful progress changes the state.  Continue
+autonomously until completion, a genuine blocker, or required approval.
+
 These rules apply to all repository work. Preserve existing ticket acceptance contracts and character-canon rules.
 
 ## Tool-first contract

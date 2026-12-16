@@ -1,0 +1,32 @@
+{
+  "checkpoint_id": "issue6-provisional-library-white-alpha-qa",
+  "repository": "revenge-of-batface",
+  "git_commit": "f413523",
+  "working_tree_note": "provisional_template_review.py has an uncommitted QA-revocation addition during handover consolidation",
+  "active_technique": "docs/TECHNIQUE.md",
+  "workflow_files": [
+    "pipeline/approved_visual_pipeline.py",
+    "pipeline/provisional_template_review.py",
+    "docs/visual-pipeline-architecture.md",
+    "requirements/issue-6-frozen-acceptance.json"
+  ],
+  "reference_inputs": ["character-canon/references", "sources/season-01", "sources/season-02"],
+  "best_known_outputs": [
+    "outputs/issue-6-approved/provisional-library-white-contact.png",
+    "outputs/issue-6-approved/provisional-coverage.json",
+    "outputs/issue-6-approved/provisional-asset-inventory.txt",
+    "character-templates/*/provisional"
+  ],
+  "approval_status": "provisional_pending_human_and_canon_review",
+  "known_defects": [
+    "Formal held-out fixture/calibration benchmark absent; no full-corpus indexing.",
+    "candidate_extraction regression hash test currently raises MemoryError.",
+    "Cringer supplied crops depict armored Battle Cat; identity remains unresolved."
+  ],
+  "result_categories": {
+    "approved": "human/canon approved only",
+    "provisional": "model_pending_review or machine_generated_pending_review",
+    "rejected": "removed after visual QA; source evidence retained",
+    "experimental": "outputs not admitted to a provisional slot"
+  }
+}
