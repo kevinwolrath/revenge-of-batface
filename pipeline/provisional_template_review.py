@@ -127,7 +127,13 @@ def main() -> int:
     out = ROOT / "character-templates" / character / "provisional"
     assets = out / "validated-pending"
     assets.mkdir(parents=True, exist_ok=True)
+    manifest_path = out / "model-review-pending.json"
     manifest = {"character": character, "status": "pending_human_review", "review_method": "Qwen3-VL shortlist review; not calibrated or human-verified", "slots": {slot: "unavailable_unverified" for slot in SLOTS}, "candidates": []}
+    if manifest_path.exists():
+        prior = json.loads(manifest_path.read_text())
+        if prior.get("character") == character:
+            manifest.update(prior)
+            manifest["slots"] = {slot: manifest.get("slots", {}).get(slot, "unavailable_unverified") for slot in SLOTS}
     model, processor = load_vlm()
     for raw in args.candidate:
         candidate = (ROOT / raw).resolve()
@@ -146,7 +152,7 @@ def main() -> int:
         else:
             record["provisional_slot"] = None
         manifest["candidates"].append(record)
-    (out / "model-review-pending.json").write_text(json.dumps(manifest, indent=2) + "\n")
+    manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")
     write_sheet(out, character, manifest)
     print(json.dumps({"character": character, "slots": manifest["slots"], "reviews": len(manifest["candidates"])}, indent=2))
 

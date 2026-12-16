@@ -22,7 +22,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 os.environ.setdefault("HF_HUB_OFFLINE", "1")  # model snapshots are provisioned explicitly; runs must not depend on network.
-PIPELINE_VERSION = "issue6-approved-v6-deduplicated-regions"
+PIPELINE_VERSION = "issue6-approved-v7-sky-probability-mattes"
 MODELS = {
     "detector": "deepghs/anime_person_detection:person_detect_v1.1_m",
     "segmenter": "facebook/sam2.1_hiera_tiny:7402e0d864fa82708a20fbd15bc84245c2f26dff0eb43a4b5b93452deb34be69",
@@ -158,9 +158,10 @@ class Models:
         ph, pw = side - h, side - w; batch = np.zeros((1, 3, side, side), dtype=np.float32)
         resized = cv2.resize(rgb, (w, h)); batch[0, :, ph // 2:ph // 2 + h, pw // 2:pw // 2 + w] = resized.transpose(2, 0, 1)
         predicted = self.anime_seg.run(["mask"], {"img": batch})[0][0, 0]
-        # The official PyTorch wrapper's module returns probabilities; this ONNX
-        # export returns its pre-sigmoid logits, so apply its output activation.
-        predicted = 1.0 / (1.0 + np.exp(-predicted))
+        # The exported checkpoint's `mask` output is already a probability map
+        # (observed range [0, 1] on the benchmark frames).  Applying sigmoid a
+        # second time raised background alpha to ~0.5 and made every supposedly
+        # isolated crop visibly retain its scene.  Preserve the model output.
         return np.clip(cv2.resize(predicted[ph // 2:ph // 2 + h, pw // 2:pw // 2 + w], (w0, h0)) * 255, 0, 255).astype(np.uint8)
 
 
